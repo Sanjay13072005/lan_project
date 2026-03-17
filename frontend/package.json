@@ -14,7 +14,8 @@
     "react-dom": "^18.2.0",
     "zustand": "^4.4.7",
     "framer-motion": "^10.18.0",
-    "clsx": "^2.1.0"
+    "clsx": "^2.1.0",
+    "webgazer": "^0.0.10"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.1",

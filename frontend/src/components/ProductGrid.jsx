@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useUIStore } from '../store/uiStore'
 import { useGazeStore } from '../store/gazeStore'
 import { registerZone } from '../utils/zoneMapper'
+import { OfferBadge } from './OfferBadge'
 
 const PRODUCTS = [
   { id: 'p1', name: 'Air Glide X9', price: 4299, emoji: '👟', category: 'Footwear', rating: 4.8, reviews: 2341, stock: 3, discount: 18, reviews_data: ['⭐⭐⭐⭐⭐ "Best running shoes ever!"', '⭐⭐⭐⭐⭐ "Super comfortable"', '⭐⭐⭐⭐ "Worth every penny"'] },
@@ -32,7 +33,7 @@ export function ProductGrid() {
     })
   }, [])
 
-  // Auto-show reviews when FOCUSED for 5 seconds
+  // Auto-show reviews when FOCUSED for 4 seconds (enhanced from 5)
   useEffect(() => {
     if (attentionState === 'FOCUSED' && activeZone) {
       setFocusedProduct(activeZone)
@@ -43,7 +44,7 @@ export function ProductGrid() {
       
       reviewTimers.current[activeZone] = setTimeout(() => {
         setShowReviews(prev => ({ ...prev, [activeZone]: true }))
-      }, 5000)
+      }, 4000)  // Changed from 5000 to 4000ms
     } else {
       Object.keys(reviewTimers.current).forEach(key => {
         clearTimeout(reviewTimers.current[key])
@@ -131,16 +132,8 @@ export function ProductGrid() {
                 </motion.div>
               )}
 
-              {/* Discount banner */}
-              <motion.div
-                style={{
-                  ...styles.discountBanner,
-                  background: `linear-gradient(135deg, #ff6b9d 0%, #e8476e 100%)`,
-                  scale: isFocused ? 1.1 : 1,
-                }}
-              >
-                {product_discount}% OFF
-              </motion.div>
+              {/* Dynamic Animated Offer Badge */}
+              <OfferBadge discount={product_discount} isFocused={isFocused} />
 
               {/* Product icon */}
               <motion.div

@@ -8,11 +8,16 @@ load_dotenv()
 
 from api.routes import router
 from api.websocket import gaze_websocket_handler
+from api.engagement_routes import router as engagement_router
+from integrations.coult_client import init_coult_client
+
+# Initialize Coult client
+init_coult_client()
 
 app = FastAPI(
     title="GazeShift Agent API",
-    description="LangGraph-powered eye tracking AI agent for adaptive ecommerce UI",
-    version="1.0.0",
+    description="LangGraph-powered eye tracking AI agent for adaptive ecommerce UI with engagement analytics",
+    version="2.0.0",
 )
 
 # CORS — allow React dev server
@@ -29,6 +34,7 @@ app.add_middleware(
 
 # REST routes
 app.include_router(router)
+app.include_router(engagement_router)
 
 # WebSocket endpoint
 @app.websocket("/ws/gaze")

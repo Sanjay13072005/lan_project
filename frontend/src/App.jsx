@@ -6,12 +6,16 @@ import { ProductGrid }  from './components/ProductGrid'
 import { AgentLog }     from './components/AgentLog'
 import { AttentionHUD } from './components/AttentionHUD'
 import { HeatmapCanvas } from './components/HeatmapCanvas'
+import { UserStatsPanel } from './components/UserStatsPanel'
+import { BadgeNotificationContainer } from './components/BadgeNotification'
+import { RecommendationCarousel } from './components/RecommendationCarousel'
+import { EyeTrackingProvider } from './context/EyeTrackingContext'
 import { useWebSocket }  from './hooks/useWebSocket'
 import { useGazeStore }  from './store/gazeStore'
 import { useUIStore }    from './store/uiStore'
 import './styles/globals.css'
 
-export default function App() {
+function AppContent() {
   const { sendGazeEvent } = useWebSocket()
 
   const gazeX      = useGazeStore(s => s.gazeX)
@@ -42,7 +46,7 @@ export default function App() {
   }, [gazeX, gazeY, state, activeZone])
 
   return (
-    <div style={styles.app}>
+    <div style={styles.app} class="app-container">
       {/* Header */}
       <header style={styles.header}>
         <div style={styles.logo}>
@@ -85,13 +89,31 @@ export default function App() {
           </div>
         </section>
 
-        {/* Right: Agent Log */}
+        {/* Right: Agent Log + Engagement */}
         <aside style={styles.rightPanel}>
+          <SectionLabel>User Engagement</SectionLabel>
+          <UserStatsPanel />
+          
+          <div style={styles.spacer} />
+          
           <SectionLabel>LangGraph Agent</SectionLabel>
           <AgentLog />
         </aside>
 
       </main>
+
+      {/* Badge Notifications */}
+      <BadgeNotificationContainer />
+
+      {/* Recommendation Sidebar */}
+      <motion.div
+        style={styles.recommendationSidebar}
+        initial={{ x: 300, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ delay: 0.5, duration: 0.5 }}
+      >
+        <RecommendationCarousel />
+      </motion.div>
 
       {/* Chatbot assistant overlay */}
       <AnimatePresence>
@@ -121,6 +143,14 @@ export default function App() {
 
 function SectionLabel({ children }) {
   return <div style={styles.sectionLabel}>{children}</div>
+}
+
+export default function App() {
+  return (
+    <EyeTrackingProvider>
+      <AppContent />
+    </EyeTrackingProvider>
+  )
 }
 
 function stateColor(s) {
@@ -188,5 +218,15 @@ const styles = {
     padding: '7px 10px', borderRadius: 7, textAlign: 'left',
     background: 'rgba(255,255,255,0.05)', color: '#f0f0f8',
     border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer',
+  },
+  recommendationSidebar: {
+    position: 'fixed',
+    bottom: 24,
+    left: 24,
+    width: 340,
+    maxHeight: '60vh',
+    overflowY: 'auto',
+    zIndex: 99,
+    borderRadius: 14,
   },
 }

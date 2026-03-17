@@ -8,3 +8,4 @@ tavily-python
 pydantic
 python-dotenv
 httpx
+aiofiles
