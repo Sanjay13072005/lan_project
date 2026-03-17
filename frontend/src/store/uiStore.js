@@ -7,6 +7,13 @@ export const useUIStore = create((set, get) => ({
   dimmedProducts: [],
   highlightedProducts: [],
 
+  // Focus tracking for dynamic UI
+  focusedProductId: null,
+  focusDuration: 0,        // seconds of sustained focus
+  showDetailModal: false,   // Show detailed product modal
+  showOfferPopup: false,    // Show special offers popup
+  focusTimestamp: null,     // When focus started
+
   // Offer/nudge state
   activeOffer: null,       // { productId, discount, expiresAt }
   showChatbot: false,
@@ -62,6 +69,45 @@ export const useUIStore = create((set, get) => ({
 
   setActiveTools: (tools) => set({ activeTools: tools }),
 
+  // ─── Focus & Detail tracking ───────────────────────────────────────────────
+
+  setFocusedProduct: (productId) => {
+    if (productId === null) {
+      // Clearing focus
+      set({
+        focusedProductId: null,
+        focusDuration: 0,
+        showDetailModal: false,
+        showOfferPopup: false,
+        focusTimestamp: null,
+      })
+    } else {
+      // Starting or continuing focus
+      set({
+        focusedProductId: productId,
+        focusTimestamp: Date.now(),
+      })
+    }
+  },
+
+  updateFocusDuration: (durationMs) => {
+    const durationSec = Math.round(durationMs / 1000)
+    set({ focusDuration: durationSec })
+    
+    // Auto-show modal at 5 seconds
+    if (durationSec === 5) {
+      set({ showDetailModal: true })
+    }
+    
+    // Auto-show offers at 9 seconds
+    if (durationSec === 9) {
+      set({ showOfferPopup: true })
+    }
+  },
+
+  showDetailModal: (visible) => set({ showDetailModal: visible }),
+  showOfferPopup: (visible) => set({ showOfferPopup: visible }),
+
   // ─── Reset UI ──────────────────────────────────────────────────────────────
 
   resetUI: () => set({
@@ -72,5 +118,10 @@ export const useUIStore = create((set, get) => ({
     showChatbot: false,
     layoutMode: 'normal',
     activeTools: [],
+    focusedProductId: null,
+    focusDuration: 0,
+    showDetailModal: false,
+    showOfferPopup: false,
+    focusTimestamp: null,
   }),
 }))
